@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import CubeStack from "@/components/CubeStack";
 
 // ===== SAARI IMAGES: bas yahan ka path badlo =====
 // Files public/ folder mein honi chahiye ("/images/x.png" = public/images/x.png)
@@ -68,13 +69,17 @@ function Reveal({ children, className = "" }: { children: React.ReactNode; class
     );
 }
 
-function Feature({ title, text, icon }: { title: string; text: string; icon: string }) {
+function Feature({ title, text, icon, no }: { title: string; text: string; icon: string; no: string }) {
     return (
-        <Reveal className="flex gap-4">
-            <div aria-hidden="true" className={`h-14 w-14 shrink-0 sm:h-20 sm:w-20 ${imgClass}`} style={bg(icon)} />
-            <div className="min-w-0">
-                <h3 className="text-lg font-semibold sm:text-xl 2xl:text-3xl">{title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-white/70 sm:text-lg">{text}</p>
+        <Reveal className="h-full">
+            <div className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-transparent p-6 transition duration-500 hover:-translate-y-1 hover:border-[#14B8A6]/50 hover:shadow-[0_20px_60px_-20px_rgba(20,184,166,0.45)] lg:p-8">
+                <span aria-hidden="true" className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#14B8A6] to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+                <span aria-hidden="true" className="absolute right-6 top-4 text-5xl font-bold text-white/[0.06] transition duration-500 group-hover:text-[#14B8A6]/20">{no}</span>
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/10">
+                    <div aria-hidden="true" className={`h-10 w-10 ${imgClass}`} style={bg(icon)} />
+                </div>
+                <h3 className="mt-5 text-lg font-semibold lg:text-xl">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60 lg:text-base">{text}</p>
             </div>
         </Reveal>
     );
@@ -103,12 +108,24 @@ function Hand({ src, flip = false }: { src: string; flip?: boolean }) {
     );
 }
 
-function InfoCard({ title, border, children }: { title: string; border: string; children: React.ReactNode }) {
+function InfoCard({ title, accent, tags, children }: { title: string; accent: string; tags: string[]; children: React.ReactNode }) {
     return (
-        <div className={`mx-auto max-w-md rounded-[2.5rem] bg-gradient-to-b p-px lg:w-[70%] lg:max-w-none lg:rounded-[3.6vw] ${border}`}>
-            <div className="flex flex-col items-center justify-center rounded-[calc(2.5rem-1px)] bg-black px-6 py-10 text-center lg:aspect-[132/109] lg:rounded-[calc(3.6vw-1px)] lg:p-[2vw]">
-                <h2 className="text-2xl font-bold lg:text-[3vw]">{title}</h2>
-                <p className="mt-5 text-base leading-relaxed text-white/90 lg:mt-[2vw] lg:max-w-[92%] lg:text-[1.55vw] lg:leading-snug">{children}</p>
+        <div
+            style={{ "--accent": accent } as React.CSSProperties}
+            className="group mx-auto max-w-xl rounded-[2rem] bg-gradient-to-br from-[var(--accent)] via-white/10 to-transparent p-px shadow-[0_30px_100px_-40px_var(--accent)] transition duration-500 hover:-translate-y-1"
+        >
+            <div className="rounded-[calc(2rem-1px)] bg-[#05080a]/95 p-8 backdrop-blur-xl lg:p-12">
+                <span aria-hidden="true" className="block h-1 w-12 rounded-full bg-[var(--accent)] transition-all duration-500 group-hover:w-24" />
+                <h2 className="mt-6 text-3xl font-bold tracking-tight lg:text-5xl">
+                    Our{" "}
+                    <span className="font-[family-name:var(--font-accent)] font-normal italic text-[var(--accent)]">{title}</span>
+                </h2>
+                <p className="mt-5 text-base leading-relaxed text-white/75 lg:text-xl">{children}</p>
+                <ul className="mt-8 flex flex-wrap gap-2">
+                    {tags.map((t) => (
+                        <li key={t} className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs text-white/70 lg:text-sm">{t}</li>
+                    ))}
+                </ul>
             </div>
         </div>
     );
@@ -134,20 +151,20 @@ function ContactForm() {
             setStatus("error");
         }
     }
-
-    const field = "mt-3 w-full rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-base outline-none focus:border-[#14B8A6] lg:py-4";
+    const field = "mt-2 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-base outline-none transition focus:border-[#14B8A6] focus:bg-[#14B8A6]/[0.06]";
+    const label = "block text-sm text-white/70";
 
     return (
-        <form onSubmit={handleSubmit} className="mt-8 grid max-w-4xl gap-x-[8%] gap-y-7 sm:grid-cols-2">
-            <label className="text-base lg:text-xl">First Name<input name="firstName" required autoComplete="given-name" className={field} /></label>
-            <label className="text-base lg:text-xl">Last Name<input name="lastName" autoComplete="family-name" className={field} /></label>
-            <label className="text-base lg:text-xl">Email<input name="email" type="email" required autoComplete="email" className={field} /></label>
-            <label className="text-base lg:text-xl">Message<input name="message" required className={field} /></label>
-            <div className="text-center sm:col-span-2">
-                <button disabled={status === "sending"} className="mt-5 rounded-full bg-[#14B8A666] px-8 py-3.5 text-base font-semibold transition hover:bg-[#14B8A6] hover:text-black disabled:opacity-50">
+        <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+            <label className={label}>First Name<input name="firstName" required autoComplete="given-name" className={field} /></label>
+            <label className={label}>Last Name<input name="lastName" autoComplete="family-name" className={field} /></label>
+            <label className={`${label} sm:col-span-2`}>Email<input name="email" type="email" required autoComplete="email" className={field} /></label>
+            <label className={`${label} sm:col-span-2`}>Message<textarea name="message" required rows={4} className={`${field} resize-none`} /></label>
+            <div className="sm:col-span-2">
+                <button disabled={status === "sending"} className="w-full rounded-full bg-[#14B8A6] py-4 text-base font-semibold text-black transition hover:bg-[#5eead4] disabled:opacity-50">
                     {status === "sending" ? "Sending..." : "Request a Consultation"}
                 </button>
-                <p role="status" className="mt-3 text-sm text-white/70">
+                <p role="status" className="mt-3 text-center text-sm text-white/70">
                     {status === "sent" && "Thank you! We will get back to you soon."}
                     {status === "error" && "Message could not be sent. Please try again."}
                 </p>
@@ -183,61 +200,118 @@ export default function AboutPage() {
                             <Link href="/segments" className="rounded-full border border-[#14B8A6] px-6 py-2.5 text-sm font-medium transition hover:bg-[#14B8A666]">Our Segments</Link>
                         </div>
                     </Reveal>
-                    <div aria-hidden="true" className={`ap-float mx-auto aspect-square w-full max-w-md sm:max-w-lg lg:max-w-none ${imgClass}`} style={bg(IMAGES.hero)} />
+                    <CubeStack className="mx-auto w-full max-w-md sm:max-w-lg" />
                 </div>
             </section>
 
-            {/* Who We Are */}
-            <section className="px-6 py-16 lg:py-20">
-                <h2 className="mb-10 text-center text-3xl font-bold lg:mb-12 lg:text-4xl">Who We Are?</h2>
-                <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2 xl:grid-cols-[1fr_auto_1fr]">
-                    <div className="space-y-10 xl:space-y-14">{FEATURES_LEFT.map((f) => <Feature key={f.title} {...f} />)}</div>
-                    <Reveal className="order-first mx-auto w-full max-w-[23rem] md:col-span-2 xl:order-none xl:col-span-1 xl:w-[23rem]">
-                        <div role="img" aria-label="Technology collaboration" className="aspect-square w-full rounded-2xl border border-[#14B8A6]/40 bg-cover bg-center" style={bg(IMAGES.whoWeAre)} />
+            {/* who we are */}
+            <section className="relative px-6 py-20 lg:py-28">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_55%,rgba(20,184,166,0.14),transparent)]" />
+
+                <div className="relative mb-14 text-center">
+                    <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-white/70">
+                        <span className="h-2 w-2 rounded-full bg-[#14B8A6]" />
+                        the people behind it
+                    </p>
+                    <h2 className="mt-5 text-4xl font-bold tracking-tight lg:text-5xl">
+                        Meet the{" "}
+                        <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">crew.</span>
+                    </h2>
+                </div>
+
+                <div className="relative mx-auto grid max-w-7xl items-stretch gap-6 md:grid-cols-2 xl:grid-cols-[1fr_1.1fr_1fr] xl:gap-8">
+                    <div className="grid gap-6 xl:grid-rows-2">
+                        {FEATURES_LEFT.map((f, i) => <Feature key={f.title} {...f} no={`0${i + 1}`} />)}
+                    </div>
+
+                    <Reveal className="order-first mx-auto w-full max-w-md md:col-span-2 xl:order-none xl:col-span-1 xl:max-w-none">
+                        <div className="h-full rounded-[2rem] bg-gradient-to-b from-[#14B8A6]/70 via-white/10 to-transparent p-px shadow-[0_30px_90px_-30px_rgba(20,184,166,0.55)]">
+                            <div className="h-full rounded-[calc(2rem-1px)] bg-black p-2">
+                                <div role="img" aria-label="Technology collaboration" className="aspect-square h-full w-full rounded-[1.5rem] bg-cover bg-center xl:aspect-auto xl:min-h-[30rem]" style={bg(IMAGES.whoWeAre)} />
+                            </div>
+                        </div>
                     </Reveal>
-                    <div className="space-y-10 xl:space-y-14">{FEATURES_RIGHT.map((f) => <Feature key={f.title} {...f} />)}</div>
+
+                    <div className="grid gap-6 xl:grid-rows-2">
+                        {FEATURES_RIGHT.map((f, i) => <Feature key={f.title} {...f} no={`0${i + 3}`} />)}
+                    </div>
                 </div>
             </section>
 
             {/* Globe divider */}
-            <div className="relative flex justify-center py-10">
-                <DotGrid className="left-0 top-1/2 -translate-y-1/2" />
-                <div aria-hidden="true" className="ap-float h-48 w-48 drop-shadow-[0_0_40px_rgba(255,255,255,0.45)] lg:h-80 lg:w-80">
-                    <div className={`h-full w-full ${imgClass}`} style={bg(IMAGES.globe)} />
+            <div className="relative flex items-center justify-center py-20 lg:py-28">
+                <style>{`
+                    @keyframes ap-orbit { to { rotate: 360deg; } }
+                    @media (prefers-reduced-motion: reduce) { .ap-orbit { animation: none !important; } }
+                `}</style>
+
+                {/* side dots: kinaron se fade */}
+                <DotGrid className="left-0 top-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_right,black,transparent)]" />
+                <DotGrid className="right-0 top-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_left,black,transparent)]" />
+
+                {/* globe tak aati lines */}
+                <span aria-hidden="true" className="absolute left-[8%] right-1/2 top-1/2 mr-48 hidden h-px bg-gradient-to-r from-transparent to-[#14B8A6]/60 lg:block" />
+                <span aria-hidden="true" className="absolute left-1/2 right-[8%] top-1/2 ml-48 hidden h-px bg-gradient-to-l from-transparent to-[#14B8A6]/60 lg:block" />
+
+                <div aria-hidden="true" className="relative flex h-72 w-72 items-center justify-center lg:h-[26rem] lg:w-[26rem]">
+                    <div className="absolute inset-6 rounded-full bg-[#14B8A6]/25 blur-3xl" />
+
+                    {/* orbit rings */}
+                    <div className="ap-orbit absolute inset-0 rounded-full border border-[#14B8A6]/30 [animation:ap-orbit_18s_linear_infinite]">
+                        <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5eead4] shadow-[0_0_16px_4px_rgba(94,234,212,0.7)]" />
+                    </div>
+                    <div className="ap-orbit absolute inset-6 rounded-full border border-dashed border-white/15 [animation:ap-orbit_28s_linear_infinite_reverse] lg:inset-8">
+                        <span className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_3px_rgba(255,255,255,0.6)]" />
+                    </div>
+
+                    <div className="ap-float relative h-48 w-48 drop-shadow-[0_0_40px_rgba(94,234,212,0.4)] lg:h-72 lg:w-72">
+                        <div className={`h-full w-full ${imgClass}`} style={bg(IMAGES.globe)} />
+                    </div>
                 </div>
-                <DotGrid className="right-0 top-1/2 -translate-y-1/2" />
             </div>
 
             {/* Core Values */}
-            <section className="px-6 py-16">
-                <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.4fr_1fr]">
+            <section className="relative px-6 py-20 lg:py-28">
+                <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
                     <Reveal>
-                        <h2 className="text-3xl font-bold lg:text-5xl">Our Core Values</h2>
-                        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/90 lg:text-xl">
+                        <p className="text-xs font-medium uppercase tracking-[0.35em] text-[#14B8A6]">What we stand for</p>
+                        <h2 className="mt-3 text-4xl font-bold tracking-tight lg:text-6xl">
+                            Our Core{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">Values</span>
+                        </h2>
+                        <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/65 lg:text-lg">
                             Our core values define who we are and how we work. They shape our culture, strengthen our client relationships, and drive us to deliver innovative, reliable, and high-quality solutions with integrity and commitment.
                         </p>
-                        <ul className="mt-10 flex max-w-3xl flex-wrap justify-center gap-4 sm:gap-6 lg:mt-12">
-                            {VALUES.map((v) => (
-                                <li key={v} className="w-[calc(50%-0.5rem)] rounded-full bg-[radial-gradient(ellipse,#0b4a42,#021412)] py-4 text-center text-sm font-medium transition hover:-translate-y-1 sm:w-[calc(50%-0.75rem)] sm:text-base lg:py-5 lg:text-xl xl:py-6 xl:text-2xl">
-                                    {v}
+
+                        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+                            {VALUES.map((v, i) => (
+                                <li key={v} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-5 transition duration-300 last:sm:col-span-2 hover:border-[#14B8A6]/60">
+                                    <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-[#14B8A6]/30 to-transparent transition duration-500 group-hover:scale-x-100" />
+                                    <div className="relative flex items-center gap-4">
+                                        <span className="text-xs font-medium text-[#14B8A6]">0{i + 1}</span>
+                                        <span className="text-lg font-semibold lg:text-xl">{v}</span>
+                                        <span aria-hidden="true" className="ml-auto -translate-x-2 text-[#5eead4] opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100">→</span>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
                     </Reveal>
 
                     <div className="relative mx-auto aspect-square w-full max-w-xl">
+                        <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-[#14B8A6]/25 blur-3xl" />
+                        <div aria-hidden="true" className="absolute left-[22%] top-[7%] aspect-[567/657] w-[66%] rounded-br-[23%_20%] rounded-tl-[23%_20%] border border-[#14B8A6]/50" />
                         <div
                             role="img"
                             aria-label="Robotic hand holding a glowing ring"
-                            className="absolute left-[17%] top-[11.75%] aspect-[567/657] w-[66%] rounded-br-[23%_20%] rounded-tl-[23%_20%] bg-cover bg-center shadow-[2px_4px_8px_rgba(20,184,166,0.7)]"
+                            className="absolute left-[17%] top-[11.75%] aspect-[567/657] w-[66%] rounded-br-[23%_20%] rounded-tl-[23%_20%] bg-cover bg-center shadow-[0_30px_80px_-20px_rgba(20,184,166,0.6)]"
                             style={bg(IMAGES.coreValues)}
                         />
                         {DOTS.map((d, i) => (
                             <span
                                 key={i}
                                 aria-hidden="true"
-                                className="ap-dot absolute aspect-square rounded-full bg-gradient-to-b from-[#14B8A6] to-[#0b4a42]"
-                                style={{ left: `${d.x}%`, top: `${d.y}%`, width: `${d.s}%`, animationDelay: `${i * -0.4}s` }}
+                                className="ap-dot absolute aspect-square rounded-full bg-gradient-to-b from-[#5eead4] to-[#0b4a42] shadow-[0_0_14px_rgba(20,184,166,0.6)]"
+                                style={{ left: `${d.x}%`, top: `${d.y}%`, width: `${d.s * 0.7}%`, animationDelay: `${i * -0.4}s` }}
                             />
                         ))}
                     </div>
@@ -245,55 +319,76 @@ export default function AboutPage() {
             </section>
 
             {/* Mission + Vision */}
-            <section className="overflow-hidden py-12 lg:py-20">
-                {/* Mission: haath left, card right */}
-                <div className="relative grid items-center gap-8 bg-[radial-gradient(45%_50%_at_100%_50%,#06574c,transparent)] py-6 lg:grid-cols-2 lg:gap-0">
-                    <Reveal>
-                        <Hand src={IMAGES.missionHand} />
-                    </Reveal>
-                    <Reveal className="px-6">
-                        <InfoCard title="Our Mission" border="from-indigo-500 to-[#3b4a9a]">
-                            To deliver high-quality, customized technology solutions that drive efficiency, growth, and long-term success for our clients.
-                        </InfoCard>
-                    </Reveal>
-                </div>
+            <section className="overflow-hidden py-16 lg:py-24">
+                {[
+                    {
+                        title: "Mission", accent: "#2dd4bf", src: IMAGES.missionHand, flip: false,
+                        tags: ["Efficiency", "Growth", "Long-term success"],
+                        text: "To deliver high-quality, customized technology solutions that drive efficiency, growth, and long-term success for our clients.",
+                    },
+                    {
+                        title: "Vision", accent: "#8b7cf6", src: IMAGES.visionHand, flip: true,
+                        tags: ["Trusted", "Scalable", "Future-ready"],
+                        text: "To become a trusted leader in innovative IT solutions, empowering businesses with scalable and future-ready digital transformation.",
+                    },
+                ].map((item) => (
+                    <div key={item.title} className="relative grid items-center gap-8 py-8 lg:grid-cols-2 lg:gap-0">
+                        {/* bada outline word */}
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute top-0 select-none text-[18vw] font-extrabold uppercase leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.07)] ${item.flip ? "left-4" : "right-4"}`}
+                        >
+                            {item.title}
+                        </span>
 
-                {/* Vision: desktop pe card left, haath right. Mobile pe haath pehle */}
-                <div className="relative grid items-center gap-8 bg-[radial-gradient(45%_50%_at_0%_50%,#33246b,transparent)] py-6 lg:grid-cols-2 lg:gap-0">
-                    <Reveal className="px-6">
-                        <InfoCard title="Our Vision" border="from-[#14B8A6] to-[#0f6b61]">
-                            To become a trusted leader in innovative IT solutions, empowering businesses with scalable and future-ready digital transformation.
-                        </InfoCard>
-                    </Reveal>
-                    <Reveal className="order-first lg:order-none">
-                        <Hand src={IMAGES.visionHand} flip />
-                    </Reveal>
-                </div>
+                        <Reveal className={`relative ${item.flip ? "lg:order-2" : ""}`}>
+                            <div
+                                aria-hidden="true"
+                                className="absolute inset-y-0 left-1/4 right-1/4 rounded-full opacity-25 blur-[90px]"
+                                style={{ background: item.accent }}
+                            />
+                            <Hand src={item.src} flip={item.flip} />
+                        </Reveal>
+
+                        <Reveal className="relative px-6 lg:px-12">
+                            <InfoCard title={item.title} accent={item.accent} tags={item.tags}>{item.text}</InfoCard>
+                        </Reveal>
+                    </div>
+                ))}
             </section>
 
             {/* Contact */}
-            <section className="relative overflow-hidden bg-gradient-to-b from-[#1a1033] via-[#070a14] to-[#020c0b] px-6 pb-24 pt-16 lg:min-h-[min(78vw,1100px)] lg:px-[4vw] lg:pb-40 lg:pt-[3vw]">
-                {/* Network: image ka upar-right hissa */}
-                <div aria-hidden="true" className="absolute right-0 top-0 aspect-[561/435] w-[55%] bg-[length:273.8%_auto] bg-right-top bg-no-repeat opacity-80 lg:w-[38%]" style={bg(IMAGES.contactBg)} />
-                {/* Circuit: image ka neeche-left hissa */}
-                <div aria-hidden="true" className="absolute bottom-0 left-0 aspect-[720/640] w-[60%] bg-[length:213.3%_auto] bg-left-bottom bg-no-repeat lg:w-[45%]" style={bg(IMAGES.contactBg)} />
+            <section className="relative overflow-hidden bg-gradient-to-b from-black via-[#070a14] to-[#020c0b] px-6 py-20 lg:py-28">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 aspect-[561/435] w-[45%] bg-[length:273.8%_auto] bg-right-top bg-no-repeat opacity-20 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
+                    style={bg(IMAGES.contactBg)}
+                />
 
-                <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[55fr_43fr] lg:gap-[2vw]">
+                <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
                     <Reveal>
-                        <h2 className="text-3xl font-bold lg:text-[clamp(36px,3.3vw,64px)]">
-                            Let&rsquo;s Start a{" "}
-                            <span className="bg-gradient-to-r from-[#3b82a6] to-[#6d4fd8] bg-clip-text text-transparent">Conversation</span>
+                        <p className="text-xs font-medium uppercase tracking-[0.35em] text-[#14B8A6]">Contact us</p>
+                        <h2 className="mt-3 text-4xl font-bold tracking-tight lg:text-6xl">
+                            Let&rsquo;s start a{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">conversation.</span>
                         </h2>
-                        <span className="mt-4 block h-0.5 w-40 bg-gradient-to-r from-[#6d4fd8] to-[#14B8A6] lg:w-[14vw]" />
-                        <p className="mt-5 text-base lg:text-[clamp(18px,1.8vw,34px)]">We&rsquo;d love to hear about your next big idea.</p>
-                        <h3 className="mt-12 text-lg font-semibold lg:mt-[7vw] lg:text-[clamp(20px,1.9vw,36px)]">Join us in Creating Something Great.</h3>
-                        <ContactForm />
+                        <p className="mt-5 max-w-md text-base text-white/65 lg:text-lg">
+                            We&rsquo;d love to hear about your next big idea. Join us in creating something great.
+                        </p>
+                        <div
+                            aria-hidden="true"
+                            className="ap-float mx-auto mt-10 hidden aspect-[800/720] w-full max-w-sm bg-[length:192%_auto] bg-[position:59.8%_55.9%] bg-no-repeat lg:block"
+                            style={bg(IMAGES.contactBrain)}
+                        />
                     </Reveal>
 
-                    {/* Brain: transparent space crop kiya hai */}
-                    <div className="mx-auto w-full max-w-xl self-end lg:max-w-none lg:self-center lg:pt-[min(28vw,360px)]">
-                        <div aria-hidden="true" className="ap-float aspect-[800/720] w-full bg-[length:192%_auto] bg-[position:59.8%_55.9%] bg-no-repeat" style={bg(IMAGES.contactBrain)} />
-                    </div>
+                    <Reveal>
+                        <div className="rounded-[2rem] bg-gradient-to-br from-[#14B8A6]/60 via-white/10 to-[#6d4fd8]/50 p-px shadow-[0_40px_120px_-50px_rgba(20,184,166,0.6)]">
+                            <div className="rounded-[calc(2rem-1px)] bg-[#05080a] p-6 sm:p-10">
+                                <ContactForm />
+                            </div>
+                        </div>
+                    </Reveal>
                 </div>
             </section>
         </div>

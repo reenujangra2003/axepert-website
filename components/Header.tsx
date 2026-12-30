@@ -1,124 +1,185 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import AELogo, { AEName } from "./AELogo";
 
-type NavLink = {
-  label: string;
-  href: string;
-  children?: { label: string; href: string }[];
-};
+const INTRO_MS = 3400;
+const FADE_MS = 900;
+const KEY = "ae-intro-time";
+const ONE_HOUR = 60 * 60 * 1000;
 
-const NAV_LINKS: NavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about-us" },
+// Page paint hone se pehle chalta hai: 1 ghante ke andar reload par intro nahi dikhega
+const CHECK = `try {
+  if (Date.now() - Number(localStorage.getItem("${KEY}")) < ${ONE_HOUR}) document.documentElement.classList.add("intro-seen");
+  else localStorage.setItem("${KEY}", String(Date.now()));
+} catch (e) {}`;
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/about-us", label: "About" },
   {
-    label: "Segments",
     href: "/#",
+    label: "Segments",
     children: [
-      { label: "IT & Digital Solutions", href: "/it-digital" },
-      { label: "Event Tech & Facilitation", href: "/event-tech" },
-      { label: "Sports Softwares", href: "/sports-software" },
+      { href: "/it-technology", label: "IT & Technology" },
+      { href: "/event-facilitation", label: "Event Facilitation" },
+      { href: "/sports-tech", label: "Sports Tech" },
     ],
   },
-  { label: "Blog", href: "/blogs" },
+  { href: "/blogs", label: "Blog" },
 ];
 
-function Chevron({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`h-3 w-3 ${className}`} viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 export default function Header() {
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const current = links.find((l) => isActive(l.href))?.href;
 
-  const linkColor = (href: string) => {
-    const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-    return active ? "text-[#14B8A6]" : "text-white/80 hover:text-white";
-  };
+  useEffect(() => setOpen(false), [pathname]);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (root.classList.contains("intro-seen")) {
+      setLoading(false);
+      return;
+    }
+    const hide = setTimeout(() => setLoading(false), INTRO_MS);
+    // fade poora hone ke baad mark karo, taaki agle page par intro na aaye
+    const mark = setTimeout(() => root.classList.add("intro-seen"), INTRO_MS + FADE_MS);
+    return () => { clearTimeout(hide); clearTimeout(mark); };
+  }, []);
+
+  useEffect(() => {
+    const lock = loading && !document.documentElement.classList.contains("intro-seen");
+    document.body.style.overflow = lock ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [loading]);
+
+  // header ka logo aur menu intro ke saath-saath fade in hote hain
+  const fadeIn = `intro-fade transition-opacity duration-[900ms] ${loading ? "opacity-0" : "opacity-100"}`;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3">
-      <nav className="mx-auto max-w-4xl rounded-2xl border border-white/15 bg-black/60 px-4 py-2 backdrop-blur-md">
-        <div className="flex items-center justify-between gap-6">
-          <Link href="/" onClick={closeMenu} aria-label="Home">
-            <Image src="/images/logo.png" alt="Logo" width={70} height={82} className=" h-12 w-auto" priority />
-          </Link>
+    <MotionConfig reducedMotion="user">
+      <style>{`
+        .intro-seen .intro-only { display: none; }
+        .intro-seen .intro-fade { opacity: 1; }
+      `}</style>
+      <script dangerouslySetInnerHTML={{ __html: CHECK }} />
 
-          {/* Desktop links */}
-          <ul className="hidden items-center gap-10 text-sm md:flex">
-            {NAV_LINKS.map((link) => (
-              <li key={link.label} className="group relative">
-                <Link href={link.href} className={`flex items-center gap-1 py-2 transition text-xl ${linkColor(link.href)}`}>
-                  {link.label}
-                  {link.children && <Chevron className="transition group-hover:rotate-180" />}
-                </Link>
+      {/* Intro: logo center mein banta hai aur wahin fade out hota hai */}
+      <AnimatePresence>
+        {loading && (
+          <motion.div
+            className="intro-only fixed inset-0 z-[80] grid place-items-center bg-black"
+            exit={{ opacity: 0 }}
+            transition={{ duration: FADE_MS / 1000, ease: "easeInOut" }}
+          >
+            <div className="flex w-60 flex-col items-center gap-4">
+              <div className="aspect-[300/200] w-full">
+                <AELogo draw />
+              </div>
+              <AEName />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-                {link.children && (
-                  <ul className="invisible absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-black/90 p-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    {link.children.map((child) => (
-                      <li key={child.href}>
-                        <Link href={child.href} className="block rounded-lg px-3 py-2 text-white/80 hover:bg-white/10 hover:text-white">
-                          {child.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
+      <header className="absolute inset-x-0 top-0 z-[70] flex flex-col items-center gap-3 px-6 py-6 md:flex-row md:justify-between md:px-12">
+        <Link href="/" aria-label="Axepert Exhibits home" className={`block aspect-[366/240] w-24 md:w-[120px] ${fadeIn}`}>
+          <AELogo />
+        </Link>
+
+        <nav className={`flex flex-wrap items-center justify-center gap-3 ${fadeIn}`}>
+          <div
+            onMouseLeave={() => setHovered(null)}
+            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-md"
+          >
+            {links.map((l) => {
+              const style = `relative rounded-full px-3 py-2 text-sm transition-colors md:px-5 ${isActive(l.href) ? "text-white" : "text-white/65 hover:text-white"}`;
+              // highlight jo hover ke saath slide karta hai
+              const pill = (hovered ?? current) === l.href && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-white/10"
+                  transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                />
+              );
+
+              if (!l.children) {
+                return (
+                  <Link key={l.href} href={l.href} className={style} onMouseEnter={() => setHovered(l.href)}>
+                    {pill}
+                    <span className="relative">{l.label}</span>
+                  </Link>
+                );
+              }
+
+              return (
+                <div
+                  key={l.href}
+                  className="relative"
+                  onMouseEnter={() => setHovered(l.href)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+                  onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen((v) => (window.matchMedia("(hover: hover)").matches ? true : !v))}
+                    className={`flex items-center gap-1.5 ${style}`}
+                  >
+                    {pill}
+                    <span className="relative">{l.label}</span>
+                    <svg viewBox="0 0 12 12" className={`relative h-2.5 w-2.5 transition-transform ${open ? "rotate-180" : ""}`}>
+                      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </button>
+
+                  <AnimatePresence>
+                    {open && (
+                      <div className="absolute left-1/2 top-full -translate-x-1/2 pt-3">
+                        <motion.ul
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.2 }}
+                          className="w-56 rounded-xl border border-white/10 bg-[#0a0f14]/95 p-2 backdrop-blur-xl"
+                        >
+                          {l.children.map((c) => (
+                            <li key={c.href}>
+                              <Link
+                                href={c.href}
+                                onClick={() => setOpen(false)}
+                                className={`block rounded-lg px-3 py-2.5 text-sm hover:bg-white/5 hover:text-teal-300 ${pathname === c.href ? "text-teal-300" : "text-white/75"}`}
+                              >
+                                {c.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </motion.ul>
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
 
           <Link
             href="/contact-us"
-            className="hidden rounded-lg border border-white/20 bg-[#14B8A666] px-4 py-2 text-xl text-white transition hover:brightness-110 md:block"
+            className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition-colors hover:bg-teal-300"
           >
             Contact Us
           </Link>
-
-          {/* Mobile toggle */}
-          <button
-            type="button"
-            className="p-2 text-white md:hidden"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label="Toggle menu"
-          >
-            <span className="text-xl leading-none">{menuOpen ? "✕" : "☰"}</span>
-          </button>
-        </div>
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <ul className="mt-2 space-y-1 border-t border-white/10 pt-3 text-sm md:hidden">
-            {NAV_LINKS.map((link) => (
-              <li key={link.label}>
-                <Link href={link.href} onClick={closeMenu} className={`block py-2 ${linkColor(link.href)}`}>
-                  {link.label}
-                </Link>
-                {link.children?.map((child) => (
-                  <Link key={child.href} href={child.href} onClick={closeMenu} className="block py-1.5 pl-4 text-white/60">
-                    {child.label}
-                  </Link>
-                ))}
-              </li>
-            ))}
-            <li>
-              <Link href="/contact-us" onClick={closeMenu} className="mt-2 block rounded-lg bg-[#14B8A666] py-4 text-center text-white">
-                Contact Us
-              </Link>
-            </li>
-          </ul>
-        )}
-      </nav>
-    </header>
+        </nav>
+      </header>
+    </MotionConfig>
   );
 }

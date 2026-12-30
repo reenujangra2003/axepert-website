@@ -40,7 +40,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Brand */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Image src="/images/logo.png" alt="Axepert Exhibits" width={64} height={48} className="h-12 w-auto" />
+            <Image src="/images/logo1.png" alt="Axepert Exhibits" width={64} height={48} className="h-12 w-auto" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
               Innovation in action, excellence in execution.
             </p>
@@ -74,13 +74,13 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 py-7 text-sm text-white/70 md:flex-row">
           <p className="text-center">
-            Copyright &copy; {new Date().getFullYear()} Axepert Exhibits. All Rights Reserved.
+            Copyright &copy; 2026 Axepert Exhibits. All Rights Reserved.
           </p>
           <div className="flex items-center gap-5">
             <Link href="/terms" className="transition hover:text-[#14B8A6]">Terms &amp; Conditions</Link>
             <Link href="/privacy" className="transition hover:text-[#14B8A6]">Privacy Policy</Link>
             <a
-              href="#"
+              href="#top"
               aria-label="Back to top"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition hover:border-[#14B8A6] hover:text-[#14B8A6]"
             >
@@ -91,12 +91,12 @@ export default function Footer() {
       </div>
 
       {/* Bada watermark */}
-     <p
-  aria-hidden="true"
-  className="pointer-events-none select-none bg-gradient-to-b from-white/10 to-white/5 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.85] tracking-tight text-transparent"
->
-  AXEPERT
-</p>
+      <p
+        aria-hidden="true"
+        className="pointer-events-none select-none bg-gradient-to-b from-white/10 to-white/5 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.85] tracking-tight text-transparent"
+      >
+        AXEPERT
+      </p>
     </footer>
   );
 }

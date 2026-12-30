@@ -113,98 +113,142 @@ export default function BlogPage() {
       `}</style>
 
             {/* ================= HERO ================= */}
-            <section className="relative w-full overflow-hidden bg-[repeating-linear-gradient(90deg,#010807_0,#052521_8.33vw,#010807_8.33vw)]">
-                <div className="relative mx-auto flex w-full max-w-7xl flex-col-reverse items-center gap-6 px-5 pb-10 pt-24 text-center sm:flex-row sm:justify-between sm:px-8 sm:pb-14 sm:text-left lg:min-h-[min(48vw,640px)] lg:px-10 lg:py-20">
-                    <div className="w-full sm:w-[55%] lg:w-1/2">
-                        <p className="text-lg font-semibold text-[#14B8A6] sm:text-2xl lg:text-[clamp(1.75rem,2.8vw,2.25rem)]">Our Blog-</p>
-                        <h1 className="mt-2 text-3xl font-semibold leading-[1.15] lg:text-[clamp(2.25rem,3.6vw,3rem)]">
-                            Where innovation meets insights and ideas turn into impact.
+            <section className="relative w-full overflow-hidden bg-black">
+                <style>{`
+                    @keyframes bp-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+                    @keyframes bp-orbit { to { rotate: 360deg; } }
+                    .bp-rise { animation: bp-rise .9s cubic-bezier(.22,1,.36,1) both; }
+                    @media (prefers-reduced-motion: reduce) { .bp-rise, .bp-orbit { animation: none !important; } }
+                `}</style>
+
+                {/* background: grid + glow */}
+                <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[length:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+                <div aria-hidden="true" className="absolute -right-32 top-0 h-[36rem] w-[36rem] rounded-full bg-[#14B8A6]/20 blur-[120px]" />
+
+                <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-32 sm:px-8 lg:min-h-[85svh] lg:grid-cols-[1.15fr_1fr] lg:px-10">
+                    <div className="text-center lg:text-left">
+                        <p className="bp-rise inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-white/70">
+                            <span className="h-2 w-2 rounded-full bg-[#14B8A6]" />
+                            Our Blog
+                        </p>
+                        <h1 className="bp-rise mt-6 text-4xl font-bold leading-[1.1] tracking-tight [animation-delay:.12s] sm:text-5xl xl:text-6xl">
+                            Where innovation meets{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">insights</span>{" "}
+                            and ideas turn into{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">impact.</span>
                         </h1>
+                        <div className="bp-rise mt-9 [animation-delay:.28s]">
+                            <Link href={FEATURED.href} className="group inline-flex items-center gap-3 rounded-full bg-[#14B8A6] px-7 py-3.5 text-sm font-semibold text-black transition hover:bg-[#5eead4]">
+                                Read featured story
+                                <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span>
+                            </Link>
+                        </div>
                     </div>
-                    <div
-                        aria-hidden="true"
-                        className="bp-float aspect-square w-[65%] max-w-[280px] shrink-0 rounded-full bg-cover bg-center sm:w-[40%] sm:max-w-none lg:w-[42%]"
-                        style={bg(IMAGES.hero)}
-                    />
+
+                    <div aria-hidden="true" className="bp-rise relative mx-auto flex aspect-square w-full max-w-[20rem] items-center justify-center [animation-delay:.2s] sm:max-w-md lg:max-w-lg">
+                        <div className="bp-orbit absolute inset-0 rounded-full border border-[#14B8A6]/30 [animation:bp-orbit_20s_linear_infinite]">
+                            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5eead4] shadow-[0_0_16px_4px_rgba(94,234,212,0.7)]" />
+                        </div>
+                        <div className="bp-orbit absolute inset-[6%] rounded-full border border-dashed border-white/15 [animation:bp-orbit_32s_linear_infinite_reverse]">
+                            <span className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_3px_rgba(255,255,255,0.6)]" />
+                        </div>
+                        <div className="bp-float h-[78%] w-[78%] rounded-full bg-cover bg-center shadow-[0_40px_100px_-30px_rgba(20,184,166,0.7)]" style={bg(IMAGES.hero)} />
+                    </div>
                 </div>
             </section>
 
             {/* ================= FEATURED BLOG ================= */}
-            <section className="w-full px-5 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+            <section className="w-full px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
                 <div className="mx-auto w-full max-w-7xl">
-                    <h2 className="mb-6 text-2xl font-bold sm:mb-8 lg:text-4xl">Featured Blog</h2>
-                    <article className="grid w-full overflow-hidden rounded-2xl border border-white/30 lg:grid-cols-[45%_1fr]">
-                        <div
-                            role="img"
-                            aria-label={FEATURED.title}
-                            className="aspect-[16/9] bg-[#0b0d1c] bg-cover bg-center lg:aspect-auto lg:min-h-[420px]"
-                            style={bg(IMAGES.featured)}
-                        />
-                        <div className="flex flex-col items-start justify-center gap-4 p-5 sm:gap-5 sm:p-8 xl:gap-6 xl:p-10">
-                            <span className="rounded-full bg-gradient-to-r from-[#0f766e] to-transparent px-5 py-2 text-sm font-semibold sm:text-base xl:px-7 xl:py-3 xl:text-xl">
-                                {FEATURED.tag}
-                            </span>
-                            <h3 className="text-2xl font-semibold leading-tight sm:text-3xl xl:text-4xl">{FEATURED.title}</h3>
-                            <p className="max-w-xl text-base leading-relaxed text-white/70 sm:text-lg xl:text-2xl">{FEATURED.text}</p>
-                            <Link
-                                href={FEATURED.href}
-                                className="rounded-full bg-gradient-to-r from-[#0f766e] to-[#0f766e]/10 px-6 py-3 text-base font-semibold transition hover:to-[#0f766e] xl:px-7 xl:py-4 xl:text-xl"
-                            >
-                                Read More
+                    <div className="flex items-center gap-4">
+                        <h2 className="text-sm font-medium uppercase tracking-[0.3em] text-[#5eead4]">Featured Blog</h2>
+                        <span className="h-px flex-1 bg-white/15" />
+                    </div>
+
+                    <article className="group grid items-center gap-10 border-b border-white/15 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
+                        <div className="order-2 lg:order-1">
+                            <p className="text-sm text-white/50">{FEATURED.tag}</p>
+                            <h3 className="mt-4 font-[family-name:var(--font-accent)] text-4xl leading-[1.05] sm:text-5xl xl:text-7xl">
+                                {FEATURED.title}
+                            </h3>
+                            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/65 lg:text-lg">{FEATURED.text}</p>
+                            <Link href={FEATURED.href} className="mt-8 inline-block border-b border-[#5eead4] pb-1 text-base font-semibold transition hover:text-[#5eead4]">
+                                Read the article →
                             </Link>
                         </div>
+
+                        <Link href={FEATURED.href} aria-label={FEATURED.title} className="order-1 block overflow-hidden rounded-2xl lg:order-2">
+                            <div
+                                className="aspect-[4/3] bg-[#0b0d1c] bg-cover bg-center transition duration-700 group-hover:scale-[1.04]"
+                                style={bg(IMAGES.featured)}
+                            />
+                        </Link>
                     </article>
                 </div>
             </section>
 
             {/* ================= CATEGORIES & POSTS ================= */}
-            <section className="w-full px-5 pb-12 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20">
+            <section className="w-full px-5 py-12 sm:px-8 lg:px-10 lg:py-20">
+                <style>{`
+        @keyframes bp-card { from { opacity: 0; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
+        .bp-card { animation: bp-card .6s cubic-bezier(.22,1,.36,1) both; }
+        @media (prefers-reduced-motion: reduce) { .bp-card { animation: none; } }
+    `}</style>
+
                 <div className="mx-auto w-full max-w-7xl">
-                    <div className="bp-scroll flex w-full items-center gap-2 overflow-x-auto rounded-full border border-[#14B8A6]/50 p-1 lg:justify-between">
-                        {CATEGORIES.map((c) => (
-                            <button
-                                key={c}
-                                type="button"
-                                aria-pressed={active === c}
-                                onClick={() => setActive(c)}
-                                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition sm:px-5 sm:text-base lg:py-2.5 lg:text-xl ${active === c ? "bg-gradient-to-b from-[#14B8A6] to-[#0b4a42] lg:px-10" : "hover:bg-white/10"}`}
-                            >
-                                {c}
-                            </button>
-                        ))}
+                    <h2 className="text-3xl font-bold tracking-tight lg:text-5xl">
+                        Latest{" "}
+                        <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">articles</span>
+                    </h2>
+
+                    <div className="bp-scroll mt-8 flex gap-2 overflow-x-auto pb-1">
+                        {CATEGORIES.map((c) => {
+                            const count = c === "All" ? POSTS.length : POSTS.filter((p) => p.category === c).length;
+                            return (
+                                <button
+                                    key={c}
+                                    type="button"
+                                    aria-pressed={active === c}
+                                    onClick={() => setActive(c)}
+                                    className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-medium transition ${active === c ? "border-white bg-white text-black" : "border-white/15 text-white/70 hover:border-white/50 hover:text-white"}`}
+                                >
+                                    {c}
+                                </button>
+                            );
+                        })}
                     </div>
 
-                    <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3 lg:gap-7">
-                        {posts.map((p) => (
-                            <article
-                                key={p.href}
-                                className="group overflow-hidden rounded-2xl bg-gradient-to-b from-[#14B8A6]/60 to-indigo-500/50 p-px transition duration-300 hover:-translate-y-2"
-                            >
-                                <div className="flex h-full flex-col overflow-hidden rounded-[calc(1rem-1px)] bg-black">
-                                    <div role="img" aria-label={p.title} className="aspect-[16/9] bg-[#06302b] bg-cover bg-center" style={bg(p.image)} />
-                                    <div className="flex flex-1 flex-col p-4 sm:p-5 lg:p-6">
-                                        <h3 className="text-lg font-semibold leading-snug text-[#14B8A6] xl:text-xl">{p.title}</h3>
-                                        <p className="mt-3 text-base leading-relaxed text-white/70">{p.text}</p>
-                                        <Link href={p.href} className="mt-auto flex items-center gap-2 pt-6 text-base font-semibold transition group-hover:text-[#14B8A6]">
-                                            Read More
-                                            <span aria-hidden="true" className="text-[#14B8A6]">→</span>
-                                        </Link>
+                    <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                        {posts.map((p, i) => (
+                            <article key={`${active}-${p.href}`} className="bp-card" style={{ animationDelay: `${i * 0.1}s` }}>
+                                <Link href={p.href} className="group flex h-full flex-col">
+                                    <div className="relative overflow-hidden rounded-3xl">
+                                        <div role="img" aria-label={p.title} className="aspect-[4/3] bg-[#06302b] bg-cover bg-center transition duration-700 group-hover:scale-105" style={bg(p.image)} />
+                                        <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-medium backdrop-blur-md">{p.category}</span>
+                                        <span aria-hidden="true" className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-[#5eead4] text-black opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">→</span>
                                     </div>
-                                </div>
+                                    <h3 className="mt-5 text-xl font-semibold leading-snug transition group-hover:text-[#5eead4]">{p.title}</h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-white/60 sm:text-base">{p.text}</p>
+                                    <span className="mt-auto pt-5 text-sm font-semibold text-[#14B8A6]">Read More</span>
+                                </Link>
                             </article>
                         ))}
                     </div>
 
                     {posts.length === 0 && (
-                        <p className="mt-12 text-center text-white/60">No articles in this category yet.</p>
+                        <p className="mt-10 rounded-3xl border border-dashed border-white/15 py-16 text-center text-white/60">No articles in this category yet.</p>
                     )}
 
                     {/* ================= NEWSLETTER ================= */}
-                    <div className="mt-12 border-t border-[#14B8A6]/30 pt-8 text-center sm:mt-16 sm:pt-10 lg:mt-20 lg:pt-12">
-                        <h2 className="text-2xl font-bold lg:text-4xl">
-                            Stay Updated With Our Latest <span className="text-[#14B8A6]">Insights</span>
-                        </h2>
-                        <Newsletter />
+                    <div className="relative mt-20 overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#06302b] via-[#041513] to-black px-6 py-14 text-center lg:py-20">
+                        <div aria-hidden="true" className="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#14B8A6]/30 blur-[90px]" />
+                        <div className="relative">
+                            <h2 className="mx-auto max-w-2xl text-2xl font-bold tracking-tight lg:text-4xl">
+                                Stay Updated With Our Latest{" "}
+                                <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">Insights</span>
+                            </h2>
+                            <Newsletter />
+                        </div>
                     </div>
                 </div>
             </section>

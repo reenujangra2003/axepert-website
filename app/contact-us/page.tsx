@@ -125,25 +125,26 @@ function ProjectForm() {
         }
     }
 
-    const field = "mt-3 w-full rounded-xl border border-[#14B8A6]/30 bg-transparent px-4 py-3 outline-none focus:border-[#14B8A6]";
+        const field = "mt-2 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-base outline-none transition focus:border-[#14B8A6] focus:bg-[#14B8A6]/[0.06]";
+    const label = "block min-w-0 text-sm text-white/70";
 
     return (
-        <form id="project-form" onSubmit={handleSubmit} className="scroll-mt-28 space-y-7 rounded-3xl border border-[#14B8A6]/30 bg-gradient-to-b from-[#0a4f46] via-[#052621] to-black p-6 lg:p-[3vw]">
-            <label className="block font-medium lg:text-lg">Full Name<input name="fullName" required autoComplete="name" className={field} /></label>
-            <label className="block font-medium lg:text-lg">Email Address<input name="email" type="email" required autoComplete="email" className={field} /></label>
-            <label className="block font-medium lg:text-lg">Phone Number<input name="phone" type="tel" required autoComplete="tel" className={field} /></label>
-            <label className="block font-medium lg:text-lg">
+        <form id="project-form" onSubmit={handleSubmit} className="grid scroll-mt-28 gap-5 sm:grid-cols-2">
+            <label className={`${label} sm:col-span-2`}>Full Name<input name="fullName" required autoComplete="name" className={field} /></label>
+            <label className={label}>Email Address<input name="email" type="email" required autoComplete="email" className={field} /></label>
+            <label className={label}>Phone Number<input name="phone" type="tel" required autoComplete="tel" className={field} /></label>
+            <label className={`${label} sm:col-span-2`}>
                 Service Interested In
                 <select name="service" required defaultValue="" className={`${field} [&>option]:bg-black`}>
                     <option value="" disabled>Select a service</option>
                     {SERVICES.map((s) => <option key={s}>{s}</option>)}
                 </select>
             </label>
-            <div className="pt-4 text-center">
-                <button disabled={status === "sending"} className="w-3/4 rounded-xl bg-gradient-to-r from-[#0f766e] to-[#0f766e]/10 py-3 font-semibold transition hover:to-[#0f766e] disabled:opacity-50">
+            <div className="pt-2 sm:col-span-2">
+                <button disabled={status === "sending"} className="w-full rounded-full bg-[#14B8A6] py-4 font-semibold text-black transition hover:bg-[#5eead4] disabled:opacity-50">
                     {status === "sending" ? "Sending..." : "Submit"}
                 </button>
-                <p role="status" className="mt-3 text-sm text-white/70">
+                <p role="status" className="mt-3 text-center text-sm text-white/70">
                     {status === "sent" && "Thank you! We will get back to you soon."}
                     {status === "error" && "Message could not be sent. Please try again."}
                 </p>
@@ -166,20 +167,57 @@ export default function ContactPage() {
       `}</style>
 
             {/* Hero */}
-            <section className="bg-[radial-gradient(50%_60%_at_0%_40%,#06443c,transparent)] px-6 pb-16 pt-32 lg:pb-[8vw] lg:pt-[12vw]">
-                <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.3fr_1fr]">
+            <section className="relative overflow-hidden px-6 pb-20 pt-32 lg:flex lg:min-h-svh lg:items-center">
+                <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-[#14B8A6]/20 blur-[130px]" />
+
+                <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
                     <div>
-                        <h1 className="text-4xl font-semibold leading-tight lg:text-[4vw]">
-                            Let&rsquo;s Build Something<br className="hidden sm:block" /> Exceptional Together
-                        </h1>
-                        <p className="mt-5 max-w-2xl text-[#14B8A6] lg:text-[1.4vw]">
-                            Have a project in mind ? Our team is ready to turn your ideas into powerful digital solutions.
+                        <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-white/70">
+                            <span className="h-2 w-2 animate-pulse rounded-full bg-[#14B8A6]" />
+                            Contact us
                         </p>
-                        <a href="#project-form" className="mt-10 inline-block rounded-full bg-[#14B8A666] px-8 py-3 font-medium transition hover:bg-[#14B8A6] hover:text-black">
-                            Start Your Project
-                        </a>
+                        <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl xl:text-7xl">
+                            Let&rsquo;s build something{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">exceptional</span>{" "}
+                            together.
+                        </h1>
+                        <p className="mt-6 max-w-lg text-base leading-relaxed text-white/65 lg:text-lg">
+                            Have a project in mind? Our team is ready to turn your ideas into powerful digital solutions.
+                        </p>
+
+                        <div className="mt-9 flex flex-wrap gap-3">
+                            <a href="#project-form" className="group inline-flex items-center gap-3 rounded-full bg-[#14B8A6] px-7 py-3.5 text-sm font-semibold text-black transition hover:bg-[#5eead4]">
+                                Start Your Project
+                                <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span>
+                            </a>
+                            <a href="tel:+919899324415" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold transition hover:border-white">
+                                <Phone aria-hidden="true" className="h-4 w-4" />
+                                Call Us
+                            </a>
+                        </div>
+
+                        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/60 sm:flex-row sm:gap-10">
+                            <a href="mailto:mail@axepertexhibits.com" className="flex items-center gap-2 transition hover:text-[#5eead4]">
+                                <Mail aria-hidden="true" className="h-4 w-4 text-[#14B8A6]" />
+                                mail@axepertexhibits.com
+                            </a>
+                            <span className="flex items-center gap-2">
+                                <MapPin aria-hidden="true" className="h-4 w-4 text-[#14B8A6]" />
+                                Pitampura, New Delhi
+                            </span>
+                        </div>
                     </div>
-                    <div role="img" aria-label="Robot holding a glowing sphere" className="ct-float aspect-[315/285] w-full max-w-xl justify-self-end rounded-bl-[18%] rounded-tr-[18%] border-b border-l border-[#14B8A6]/60 bg-[#06302b] bg-cover bg-center" style={bg(IMAGES.hero)} />
+
+                    <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+                        <div aria-hidden="true" className="absolute inset-10 rounded-full bg-[#14B8A6]/30 blur-[90px]" />
+                        <div aria-hidden="true" className="absolute inset-0 translate-x-4 translate-y-4 rounded-b-[2rem] rounded-t-full border border-[#14B8A6]/40" />
+                        <div
+                            role="img"
+                            aria-label="Robot holding a glowing sphere"
+                            className="relative aspect-[4/5] w-full rounded-b-[2rem] rounded-t-full border border-white/10 bg-[#06302b] bg-cover bg-center"
+                            style={bg(IMAGES.hero)}
+                        />
+                    </div>
                 </div>
             </section>
 
@@ -189,66 +227,97 @@ export default function ContactPage() {
             </section>
 
             {/* Get in touch */}
-            <section className="px-6 py-16">
-                <div className="mx-auto w-full max-w-7xl">
-                    <h2 className="text-3xl font-bold lg:text-5xl">Get In Touch</h2>
-                    <p className="mt-4 max-w-xl text-white/70 lg:text-xl">Partner with us to build the future of your business.</p>
-                    <ul className="mt-10 grid gap-6 md:grid-cols-3 lg:gap-12">
-                        {DETAILS.map((d) => (
-                            <li key={d.title} className="rounded-2xl bg-gradient-to-b from-[#14B8A6]/50 to-indigo-500/40 p-px">
-                                <div className="h-full min-h-40 rounded-[calc(1rem-1px)] bg-black p-6">
-                                    <div className="flex items-center gap-3">
-                                        <d.Icon aria-hidden="true" className="h-7 w-7 shrink-0 text-[#14B8A6]" />
-                                        <h3 className="font-semibold lg:text-xl">{d.title}</h3>
-                                    </div>
-                                    <p className="mt-3 break-words pl-10 text-white/70">{d.value}</p>
-                                </div>
-                            </li>
-                        ))}
+            <section className="px-6 py-16 lg:py-24">
+                <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+                    <div className="lg:sticky lg:top-28 lg:self-start">
+                        <p className="text-xs font-medium uppercase tracking-[0.35em] text-[#14B8A6]">Reach us</p>
+                        <h2 className="mt-3 text-4xl font-bold tracking-tight lg:text-6xl">
+                            Get in{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">touch.</span>
+                        </h2>
+                        <p className="mt-5 max-w-sm text-white/65 lg:text-lg">Partner with us to build the future of your business.</p>
+                    </div>
+
+                    <ul className="border-t border-white/15">
+                        {DETAILS.map((d) => {
+                            const href =
+                                d.title === "Email" ? `mailto:${d.value}`
+                                    : d.title === "Phone" ? `tel:${d.value.replace(/\s/g, "")}`
+                                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
+                            const external = href.startsWith("http");
+
+                            return (
+                                <li key={d.title} className="border-b border-white/15">
+                                    <a
+                                        href={href}
+                                        target={external ? "_blank" : undefined}
+                                        rel={external ? "noreferrer" : undefined}
+                                        className="group relative flex items-center gap-4 overflow-hidden px-2 py-7 sm:gap-6 sm:px-5 lg:py-9"
+                                    >
+                                        <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-[#14B8A6]/20 to-transparent transition duration-500 group-hover:scale-x-100" />
+                                        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#5eead4] transition group-hover:border-[#14B8A6] group-hover:bg-[#14B8A6] group-hover:text-black">
+                                            <d.Icon aria-hidden="true" className="h-5 w-5" />
+                                        </span>
+                                        <span className="relative min-w-0 flex-1">
+                                            <p className="block text-xs uppercase tracking-[0.25em] text-white/45">{d.title}</p>
+                                            <span className={`mt-2 block break-words font-medium ${d.title === "Head Office" ? "text-base leading-relaxed lg:text-lg" : "text-lg sm:text-2xl lg:text-3xl"}`}>
+                                                {d.value}
+                                            </span>
+                                        </span>
+                                        <span aria-hidden="true" className="relative text-2xl text-white/40 transition duration-300 group-hover:-rotate-45 group-hover:text-[#5eead4]">→</span>
+                                    </a>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             </section>
 
             {/* Project form + map */}
-            <section className="px-5 pb-16 sm:px-8 lg:pb-24">
-                <div className="mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-2 lg:gap-8 xl:gap-12">
-                    <div className="flex min-w-0 flex-col text-center lg:text-left">
-                        <h2 className="text-2xl font-bold sm:text-3xl xl:text-4xl">Start Your Project Today!!</h2>
-                        <p className="mx-auto mt-3 max-w-lg text-base text-white/70 sm:mt-4 sm:text-lg lg:mx-0 xl:text-2xl">
+            <section className="px-4 pb-16 sm:px-8 lg:pb-24">
+                <div className="mx-auto w-full max-w-7xl">
+                    <div className="mb-8 text-center sm:mb-12">
+                        <p className="text-xs font-medium uppercase tracking-[0.35em] text-[#14B8A6]">Start a project</p>
+                        <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                            Start Your Project{" "}
+                            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">today.</span>
+                        </h2>
+                        <p className="mx-auto mt-4 max-w-lg text-base text-white/65 sm:text-lg">
                             From concept to execution &mdash; we&rsquo;ve got you covered.
                         </p>
+                    </div>
 
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="min-w-0 rounded-3xl bg-gradient-to-br from-[#14B8A6]/60 via-white/10 to-transparent p-px">
+                            <div className="h-full rounded-[calc(1.5rem-1px)] bg-[#05080a] p-5 sm:p-8 lg:p-10">
+                                <ProjectForm />
+                            </div>
+                        </div>
 
-                        <h3 className="mb-4 mt-8 text-xl font-semibold sm:text-2xl lg:mb-5 lg:mt-14 xl:text-3xl">
-                            Visit Our Office
-                        </h3>
-
-                        <div
-                            className="relative w-full min-w-0 overflow-hidden rounded-2xl"
-                            style={{
-                                height: "clamp(280px, 45vw, 450px)",
-                            }}
-                        >
+                        <div className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
                             <iframe
                                 title="Axepert Exhibits office location"
                                 src={MAP_EMBED}
-                                width="100%"
-                                height="100%"
-                                style={{
-                                    width: "100%",
-                                    height: "100%",
-                                    border: 0,
-                                    display: "block",
-                                }}
+                                className="block h-72 w-full border-0 sm:h-96 lg:h-auto lg:min-h-[24rem] lg:flex-1"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
                                 allowFullScreen
                             />
+                            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                                <div>
+                                    <h3 className="text-lg font-semibold">Visit Our Office</h3>
+                                    <p className="mt-1 text-sm text-white/60">{ADDRESS}</p>
+                                </div>
+                                <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="shrink-0 rounded-full border border-[#14B8A6]/50 px-5 py-2.5 text-center text-sm font-semibold transition hover:bg-[#14B8A6] hover:text-black"
+                                >
+                                    Get directions
+                                </a>
+                            </div>
                         </div>
-
-                    </div>
-                    <div className="mx-auto w-full min-w-0 max-w-2xl lg:max-w-none lg:pt-[min(9vw,120px)]">
-                        <ProjectForm />
                     </div>
                 </div>
             </section>

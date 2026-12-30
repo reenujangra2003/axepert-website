@@ -18,12 +18,27 @@ const pos = (x: number, y: number, w: number) => ({
   width: `${(w / W) * 100}%`,
 });
 
-// Left se right: ek line khatam hoti hai to agli shuru hoti hai (seconds mein)
+// Static lines (inme animation nahi hai)
 const LINES = [
-  { d: "M118 787 H104 Q56 787 56 739 L55 568 Q55 520 103 520 H118", delay: 0, time: 1.2 }, // left
-  { d: "M273 356 V111 Q273 63 321 63 H492 Q540 63 540 111 V230", delay: 1.2, time: 1.4 }, // upar wala
-  { d: "M382 585 H407", delay: 2.6, time: 0.3 }, // dono cards ke beech
-  { d: "M430 745 V782 Q430 830 478 830 L746 828 Q794 828 794 780 L791 495", delay: 2.9, time: 1.5 }, // neeche right
+  { d: "M118 787 H104 Q56 787 56 739 L55 568 Q55 520 103 520 H118" }, // left
+  { d: "M273 356 V111 Q273 63 321 63 H492 Q540 63 540 111 V230" }, // upar wala
+  { d: "M382 585 H407" }, // dono cards ke beech
+  // neeche right: card ke neeche se ghoom kar card ki right side tak (poora loop)
+  { d: "M430 745 V780 Q430 828 478 828 H746 Q794 828 794 780 V476 Q794 428 746 428 H671" },
+];
+
+// Ek hi band loop: upar -> right -> neeche -> right loop -> neeche left -> left loop -> wapas upar
+// (cards wale hisse mein ball card ke peeche se guzarti hai)
+const LOOP =
+  "M273 472 V111 Q273 63 321 63 H492 Q540 63 540 111 V380 Q540 428 588 428 H746 Q794 428 794 476 " +
+  "V780 Q794 828 746 828 H478 Q430 828 430 780 V633 Q430 585 382 585 H321 Q273 585 273 633 V739 Q273 787 225 787 " +
+  "H104 Q56 787 56 739 V568 Q56 520 104 520 H225 Q273 520 273 472 Z";
+const LOOP_TIME = 30; // seconds mein ek poora chakkar (kam = tez)
+
+// start: loop ka kitna hissa pehle se tay ho chuka hai (0 se 1)
+const BALLS = [
+  { size: 124, start: 0.09 }, // chhoti, upar se shuru
+  { size: 150, start: 0.43 }, // badi, right side se shuru
 ];
 
 const STARS = [
@@ -44,6 +59,7 @@ const Hl = ({ children }: { children: React.ReactNode }) => (
 
 export default function About() {
   const ref = useRef<HTMLElement>(null);
+  const ballsRef = useRef<SVGSVGElement>(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -58,25 +74,29 @@ export default function About() {
     return () => observer.disconnect();
   }, []);
 
+  // Balls sirf tab chalein jab section screen par ho
+  useEffect(() => {
+    const svg = ballsRef.current;
+    if (!svg) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (inView && !reduced) svg.unpauseAnimations();
+    else svg.pauseAnimations();
+  }, [inView]);
+
   const reveal = `transition duration-1000 ${inView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`;
 
   return (
     <section ref={ref} data-inview={inView} className="about flex items-center overflow-hidden bg-black px-6 py-20 text-white lg:min-h-svh lg:px-[2.6vw] lg:pb-4 lg:pt-20">
       <style>{`
-        .about .line { stroke-dasharray: 1; stroke-dashoffset: 1; transition-property: stroke-dashoffset; transition-timing-function: linear; }
-        .about[data-inview="true"] .line { stroke-dashoffset: 0; }
-        .about .sphere { transform-origin: 50% 65%; animation: about-spin 6s linear infinite; }
         .about .star { animation: about-twinkle 2.4s ease-in-out infinite paused; }
         .about[data-inview="true"] .star { animation-play-state: running; }
-        @keyframes about-spin { to { transform: rotate(360deg); } }
         @keyframes about-twinkle {
           0%, 100% { transform: scale(0.75) rotate(var(--tilt)); opacity: 0.4; }
           50% { transform: scale(1.1) rotate(calc(var(--tilt) + 45deg)); opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .about .sphere, .about .star { animation: none; }
-          .about .line { transition: none !important; }
-        }
+          .about .star { animation: none !important; }
+          }
       `}</style>
 
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-[4vw]">
@@ -105,15 +125,36 @@ export default function About() {
               <path
                 key={line.d}
                 d={line.d}
-                pathLength={1}
-                className="line"
                 stroke="#14B8A6"
                 strokeWidth="2"
-                style={{
-                  transitionDuration: `${line.time}s`,
-                  transitionDelay: inView ? `${line.delay}s` : "0s",
-                }}
               />
+            ))}
+          </svg>
+
+          {/* Moving balls: same viewBox, isliye har screen size par line par hi rahengi. Cards se pehle likha hai, isliye images ke peeche jaati hain */}
+          <svg
+            ref={ballsRef}
+            viewBox={`0 0 ${W} ${H}`}
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          >
+            {BALLS.map((ball) => (
+              <image
+                key={ball.size}
+                href={IMAGES.sphere}
+                x={-ball.size / 2}
+                y={-ball.size / 2}
+                width={ball.size}
+                height={ball.size}
+                preserveAspectRatio="xMidYMid slice"
+                style={{ clipPath: "circle(50%)" }}
+              >
+                <animateMotion
+                  path={LOOP}
+                  dur={`${LOOP_TIME}s`}
+                  begin={`-${ball.start * LOOP_TIME}s`}
+                  repeatCount="indefinite"
+                />
+              </image>
             ))}
           </svg>
 
@@ -129,20 +170,6 @@ export default function About() {
                 ...card.style,
                 transitionDelay: card.delay,
                 backgroundImage: `url(${card.src}), linear-gradient(160deg, #0b3b5c, #022c22)`,
-              }}
-            />
-          ))}
-
-          {/* Rotating spheres */}
-          {[pos(208, 120, 124), pos(635, 348, 180)].map((style, i) => (
-            <div
-              key={i}
-              className="sphere absolute aspect-square rounded-full bg-cover bg-center"
-              style={{
-                ...style,
-                animationDirection: i ? "reverse" : "normal",
-                animationDelay: i ? "-3s" : "0s", // dono alag position se shuru hon
-                backgroundImage: `url(${IMAGES.sphere})`,
               }}
             />
           ))}

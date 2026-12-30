@@ -1,27 +1,33 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
+import { Libre_Caslon_Condensed, Manrope } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const manrope = Manrope({
   subsets: ["latin"],
-  display: "swap",
+  variable: "--font-sans-main",
+});
+
+const serif = Libre_Caslon_Condensed({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-accent",
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Axepert Exhibits",
-    template: "%s | Axepert Exhibits",
-  },
-  description: "IT system integration and software development company in New Delhi.",
+  title: "Axepert Exhibits",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className={`${inter.className} flex min-h-full flex-col`}>
+    <html lang="en" className={`${manrope.variable} ${serif.variable}`}>
+      <body className={manrope.className}>
         <Header />
         {children}
         <Footer />

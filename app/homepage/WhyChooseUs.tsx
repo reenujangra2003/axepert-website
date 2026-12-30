@@ -2,15 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const REASONS = [
-  { title: "Expertise & Experience", text: "Delivering industry-proven expertise backed by years of hands-on experience.", filled: true },
-  { title: "Customized Solutions", text: "Tailor-made strategies designed to meet your unique business requirements.", filled: false },
-  { title: "Timely Delivery", text: "Committed to delivering high-quality solutions on time, every time.", filled: true },
-  { title: "Client-Centric Approach", text: "Your goals come first \u2014 we align every solution with your vision.", filled: false },
-  { title: "Innovative Technology", text: "We use the latest technologies to build innovative, future-ready solutions.", filled: false },
-];
+// Har card ka chhota visual
+const Experience = () => (
+  <p className="bg-gradient-to-b from-[#5eead4] to-[#14B8A6]/10 bg-clip-text text-[9rem] font-bold leading-none text-transparent">7+</p>
+);
 
-const POINTS = "104,2 206,61 206,177 104,236 2,177 2,61";
+const Custom = () => (
+  <div className="grid grid-cols-3 gap-3">
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <span key={i} className={`why-blink h-12 w-12 rounded-xl ${i % 2 ? "border border-[#14B8A6]/50" : "bg-[#14B8A6]"}`} style={{ animationDelay: `${i * -0.5}s` }} />
+    ))}
+  </div>
+);
+
+const Delivery = () => (
+  <div className="relative grid h-28 w-28 place-items-center rounded-full border border-[#14B8A6]/30">
+    <div className="why-spin absolute inset-0 rounded-full bg-[conic-gradient(transparent_55%,#14B8A6)] [mask-image:radial-gradient(circle,transparent_62%,#000_64%)]" />
+    <span className="text-3xl text-[#5eead4]">✓</span>
+  </div>
+);
+
+const Client = () => (
+  <div className="relative grid h-28 w-28 place-items-center">
+    <span className="why-ping absolute inset-0 rounded-full border border-[#14B8A6]" />
+    <span className="why-ping absolute inset-0 rounded-full border border-[#14B8A6] [animation-delay:-1.5s]" />
+    <span className="rounded-full bg-[#14B8A6] px-4 py-2 text-sm font-bold text-black">You</span>
+  </div>
+);
+
+const Tech = () => (
+  <div className="flex flex-wrap justify-center gap-2">
+    {["AI", "Cloud", "Web", "Mobile", "APIs", "Data"].map((t, i) => (
+      <span key={t} className="why-blink rounded-full border border-[#14B8A6]/50 px-4 py-1.5 text-sm text-[#99f6e4]" style={{ animationDelay: `${i * -0.5}s` }}>{t}</span>
+    ))}
+  </div>
+);
+
+// span = desktop par card kitni jagah lega (6 column grid)
+const REASONS = [
+  { title: "Expertise & Experience", text: "Delivering industry-proven expertise backed by years of hands-on experience.", Visual: Experience, span: "lg:col-span-3" },
+  { title: "Customized Solutions", text: "Tailor-made strategies designed to meet your unique business requirements.", Visual: Custom, span: "lg:col-span-3" },
+  { title: "Timely Delivery", text: "Committed to delivering high-quality solutions on time, every time.", Visual: Delivery, span: "lg:col-span-2" },
+  { title: "Client-Centric Approach", text: "Your goals come first \u2014 we align every solution with your vision.", Visual: Client, span: "lg:col-span-2" },
+  { title: "Innovative Technology", text: "We use the latest technologies to build innovative, future-ready solutions.", Visual: Tech, span: "md:col-span-2" },
+];
 
 export default function WhyChooseUs() {
   const ref = useRef<HTMLElement>(null);
@@ -32,57 +67,37 @@ export default function WhyChooseUs() {
     return () => observer.disconnect();
   }, []);
 
-  const renderHex = (i: number) => {
-    const r = REASONS[i];
-    return (
-      <li
-        key={r.title}
-        className={`w-full max-w-72 transition duration-700 md:w-[32.2%] md:max-w-none ${
-          inView ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
-        }`}
-        style={{ transitionDelay: `${i * 150}ms` }}
-      >
-        <div className="relative aspect-[208/238] transition-transform duration-300 [container-type:inline-size] hover:-translate-y-2">
-          <svg viewBox="0 0 208 238" className="absolute inset-0 h-full w-full" aria-hidden="true">
-            {r.filled ? (
-              <>
-                <defs>
-                  <linearGradient id={`hex-fill-${i}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#14B8A6" />
-                    <stop offset="50%" stopColor="#14B8A6" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <polygon points={POINTS} fill={`url(#hex-fill-${i})`} />
-              </>
-            ) : (
-              <polygon points={POINTS} fill="none" stroke="#14B8A6" strokeWidth="4" />
-            )}
-          </svg>
-
-          <span className="absolute left-1/2 top-[17%] flex h-[18cqw] w-[18cqw] -translate-x-1/2 items-center justify-center rounded-full bg-[#d9d9d9] text-[11cqw] font-bold text-[#14B8A6]">
-            {i + 1}
-          </span>
-
-          <div className="absolute inset-x-[8%] top-[55%] text-center">
-            <h3 className="text-[4.9cqw] font-semibold">{r.title}</h3>
-            <p className="mt-[3cqw] text-[4cqw] leading-snug text-white/90">{r.text}</p>
-          </div>
-        </div>
-      </li>
-    );
-  };
-
   return (
-    <section ref={ref} className="overflow-hidden bg-black px-6 py-20 text-white">
-      <h2 className="mb-14 text-center text-3xl font-bold lg:text-5xl">Why Choose Us ?</h2>
+    <section ref={ref} className="why bg-black px-6 py-20 text-white">
+      <style>{`
+        .why .why-blink { animation: why-blink 3s ease-in-out infinite; }
+        .why .why-spin { animation: why-spin 3s linear infinite; }
+        .why .why-ping { animation: why-ping 3s ease-out infinite; }
+        @keyframes why-blink { 50% { opacity: .35; } }
+        @keyframes why-spin { to { transform: rotate(360deg); } }
+        @keyframes why-ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .why * { animation: none !important; } }
+      `}</style>
 
       <div className="mx-auto max-w-7xl">
-        <ul className="flex flex-col items-center gap-6 md:flex-row md:justify-center md:gap-[2%]">
-          {[0, 1, 2].map(renderHex)}
-        </ul>
-        <ul className="mt-6 flex flex-col items-center gap-6 md:mt-[-6.8%] md:flex-row md:justify-center md:gap-[2%]">
-          {[3, 4].map(renderHex)}
+        <h2 className="mb-12 text-center text-3xl font-bold lg:text-5xl">Why We Hit Different?</h2>
+
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {REASONS.map(({ title, text, Visual, span }, i) => (
+            <li
+              key={title}
+              className={`${span} transition duration-700 ${inView ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}
+              style={{ transitionDelay: `${i * 120}ms` }}
+            >
+              <article className="flex h-full flex-col rounded-3xl border border-white/10 bg-gradient-to-b from-[#08231f] to-[#020807] p-8 transition duration-300 hover:-translate-y-1 hover:border-[#14B8A6]">
+                <div aria-hidden="true" className="grid h-44 place-items-center">
+                  <Visual />
+                </div>
+                <h3 className="mt-6 text-2xl font-semibold">{title}</h3>
+                <p className="mt-3 text-base leading-relaxed text-white/70">{text}</p>
+              </article>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

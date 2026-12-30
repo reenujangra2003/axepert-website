@@ -3,7 +3,16 @@ type HeroProps = {
   posterSrc?: string;
 };
 
-const HEADING_LINES = ["Building", "TECHNOLOGY", "That Moves", "BUSINESSES", "Forward"];
+const italic = "font-[family-name:var(--font-accent)] italic text-[1.2em] font-normal";
+const caps = "font-bold uppercase tracking-[0.08em]";
+
+const HEADING_LINES = [
+  { text: "Building", style: italic },
+  { text: "Technology", style: caps },
+  { text: "That Moves", style: italic },
+  { text: "Businesses", style: caps },
+  { text: "Forward", style: italic },
+];
 
 export default function Hero({ videoSrc = "/videos/hero.mp4", posterSrc }: HeroProps) {
   return (
@@ -19,16 +28,12 @@ export default function Hero({ videoSrc = "/videos/hero.mp4", posterSrc }: HeroP
         aria-hidden="true"
       />
 
-      {/* Dark overlay taaki text readable rahe */}
-      <div className="absolute inset-0 bg-black/30" />
+      <div className="absolute inset-0 bg-black/15" />
 
-      <h1 className="relative z-10 px-6 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-7xl">
+      <h1 className="relative z-10 px-6 text-center text-[clamp(2.75rem,4.4vw,4.25rem)] leading-[1.2] [text-shadow:0_2px_24px_rgba(0,0,0,0.9)]">
         {HEADING_LINES.map((line) => (
-          <span
-            key={line}
-            className="block bg-gradient-to-r from-white/50 to-white to-40% bg-clip-text text-transparent"
-          >
-            {line}{" "}
+          <span key={line.text} className={`block text-white ${line.style}`}>
+            {line.text}
           </span>
         ))}
       </h1>

@@ -48,46 +48,136 @@ export default function EventFacilitationPage() {
     return (
         <div className="overflow-hidden bg-black text-white">
             {/* HERO */}
-            <section
-                className="flex min-h-[420px] items-center justify-center bg-cover bg-center px-5 lg:min-h-[min(67vw,800px)] lg:items-start lg:pt-[min(27vw,330px)]"
-                style={img(IMAGES.hero, "radial-gradient(60% 45% at 85% 25%,#0d948855,transparent),radial-gradient(70% 50% at 15% 95%,#0d948844,transparent)")}
-            >
-                <h1 className="mx-auto w-full max-w-7xl text-center text-3xl font-medium uppercase sm:text-5xl lg:text-[min(4.3vw,56px)]">Event Facilitation</h1>
-            </section>
+            <section className="relative flex min-h-svh flex-col justify-end overflow-hidden bg-[#030808] text-white">
+                <style>{`
+                    @keyframes ev-rise { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+                    @keyframes ev-sway { from { rotate: var(--from); } to { rotate: var(--to); } }
+                    .ev-rise { animation: ev-rise .9s cubic-bezier(.22,1,.36,1) both; }
+                    .ev-beam { transform-origin: top center; rotate: var(--from); animation: ev-sway 7s ease-in-out infinite alternate; }
+                    @media (prefers-reduced-motion: reduce) { .ev-rise, .ev-beam { animation: none; } }
+                `}</style>
 
-            {/* DIAMOND COLLAGE */}
-            <section className="relative mx-auto aspect-[550/586] w-full max-w-7xl [container-type:inline-size]">
-                {/* Bada circuit diamond */}
-                <div
-                    aria-hidden="true"
-                    className="absolute left-[-15.3%] top-[30.8cqw] h-[53.2cqw] w-[53.2cqw] rotate-45 overflow-hidden"
-                >
-                    <div className="absolute -inset-1/4 -rotate-45 bg-cover bg-center" style={img(IMAGES.heading)} />
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-[#011514]/60" />
-                </div>
-
-                <h2 className="absolute left-0 top-[52cqw] w-[45%] text-center text-[3.7cqw] font-semibold leading-[5.45cqw]">
-                    Comprehensive Event
-                    <br />
-                    Management Features
-                </h2>
-
-                {/* 5 chhote diamonds */}
-                <div aria-hidden="true">
-                    {TILES.map((pos, i) => (
+                {/* BACKGROUND */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                    {/* light beams */}
+                    {[
+                        { left: "12%", from: "-34deg", to: "-18deg", delay: "0s" },
+                        { left: "38%", from: "-10deg", to: "6deg", delay: "-3s" },
+                        { left: "62%", from: "10deg", to: "-6deg", delay: "-5s" },
+                        { left: "88%", from: "34deg", to: "18deg", delay: "-2s" },
+                    ].map((b) => (
                         <div
-                            key={pos}
-                            className={`absolute h-[22.25cqw] w-[22.25cqw] rotate-45 overflow-hidden rounded-[0.7cqw] border border-[#14B8A6]/70 bg-black ${pos}`}
+                            key={b.left}
+                            className="ev-beam absolute -top-10 h-[95%] w-48 -translate-x-1/2 blur-2xl sm:w-72"
+                            style={{ left: b.left, animationDelay: b.delay, "--from": b.from, "--to": b.to } as React.CSSProperties}
                         >
-                            <div
-                                className="h-full w-full -rotate-90 scale-[0.9] bg-contain bg-center bg-no-repeat"
-                                style={{ backgroundImage: `url("${IMAGES.features[i]}")` }}
-                            />
+                            <div className="h-full w-full bg-gradient-to-b from-[#5eead4]/45 via-[#14B8A6]/12 to-transparent [clip-path:polygon(46%_0,54%_0,100%_100%,0_100%)]" />
                         </div>
                     ))}
+
+                    {/* stage floor grid */}
+                    <div className="absolute inset-x-[-50%] bottom-0 h-1/2 bg-[linear-gradient(rgba(94,234,212,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(94,234,212,.18)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:linear-gradient(to_top,black,transparent)] [transform:perspective(500px)_rotateX(60deg)] [transform-origin:bottom]" />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                </div>
+
+                {/* CONTENT */}
+                <div className="relative mx-auto w-full max-w-7xl px-5 pb-8 pt-32 sm:px-8 lg:pb-12">
+                    <p className="ev-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-white/80 backdrop-blur-md">
+                        <span className="h-2 w-2 rounded-full bg-[#14B8A6]" />
+                        Our Segment
+                    </p>
+
+                    <h1 className="ev-rise mt-6 text-4xl font-bold leading-[1.05] tracking-tight [animation-delay:.12s] sm:text-6xl lg:text-8xl">
+                        Event{" "}
+                        <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">Facilitation</span>
+                    </h1>
+
+                    <p className="ev-rise mt-5 max-w-xl text-base leading-relaxed text-white/75 [animation-delay:.24s] lg:text-lg">
+                        Smart technology designed to simplify sports event management and enhance operational efficiency.
+                    </p>
+
+                    <div className="ev-rise mt-8 flex flex-wrap gap-3 [animation-delay:.36s]">
+                        <Link href="/contact" className="rounded-full bg-[#14B8A6] px-7 py-3.5 text-sm font-semibold text-black transition hover:bg-[#5eead4]">
+                            Book A Demo
+                        </Link>
+                        <a href="#features" className="rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold backdrop-blur-md transition hover:border-white">
+                            Explore Features ↓
+                        </a>
+                    </div>
+
+                    <ul className="ev-rise mt-12 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/15 pt-6 [animation-delay:.48s] sm:grid-cols-3 lg:grid-cols-5">
+                        {FEATURES.map(({ title, Icon }) => (
+                            <li key={title} className="flex items-center gap-3 text-sm text-white/75">
+                                <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#5eead4]" />
+                                {title}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </section>
+
+
+            {/* DIAMOND COLLAGE */}
+           <section className="relative mx-auto w-full max-w-6xl px-4 py-16">
+    <style>{`
+        @keyframes ft-flow { to { stroke-dashoffset: -100; } }
+        .ft-flow { stroke-dasharray: 12 88; animation: ft-flow 3s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .ft-flow { animation: none; opacity: 0; } }
+    `}</style>
+
+    {/* Heading */}
+    <div className="text-center">
+        <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            Comprehensive Event Management{" "}
+            <span className="font-[family-name:var(--font-accent)] font-normal italic text-[#5eead4]">Features</span>
+        </h2>
+        <span aria-hidden="true" className="mx-auto mt-5 block h-px w-32 bg-gradient-to-r from-transparent via-[#5eead4] to-transparent" />
+    </div>
+
+    <div className="relative mt-10 lg:mt-14 lg:aspect-[1000/620]">
+        {/* Connecting lines */}
+        <svg aria-hidden="true" viewBox="0 0 1000 620" className="absolute inset-0 hidden h-full w-full lg:block" fill="none">
+            {["M500 320V70", "M500 320L850 235", "M500 320L720 540", "M500 320L280 540", "M500 320L150 235"].map((d) => (
+                <g key={d}>
+                    <path d={d} stroke="#14B8A6" strokeOpacity=".3" />
+                    <path d={d} pathLength={100} stroke="#5eead4" strokeWidth="2.5" strokeLinecap="round" className="ft-flow" />
+                </g>
+            ))}
+        </svg>
+
+        {/* Center hub */}
+        <div aria-hidden="true" className="absolute left-1/2 top-[51.6%] hidden w-[22%] -translate-x-1/2 -translate-y-1/2 lg:block">
+            <div className="aspect-square rotate-45 overflow-hidden rounded-3xl border border-[#5eead4]/60 shadow-[0_0_80px_rgba(20,184,166,.4)]">
+                <div className="h-full w-full -rotate-45 scale-150 bg-cover bg-center" style={img(IMAGES.heading)} />
+            </div>
+        </div>
+
+        {/* Feature cards */}
+        <ul className="grid gap-4 sm:grid-cols-2 lg:absolute lg:inset-0 lg:block">
+            {FEATURES.slice(0, 5).map(({ title, Icon }, i) => {
+                const [x, y] = [["50%", "11.3%"], ["85%", "37.9%"], ["72%", "87.1%"], ["28%", "87.1%"], ["15%", "37.9%"]][i];
+                return (
+                    <li
+                        key={title}
+                        className="lg:absolute lg:left-[var(--x)] lg:top-[var(--y)] lg:w-60 lg:-translate-x-1/2 lg:-translate-y-1/2"
+                        style={{ "--x": x, "--y": y } as React.CSSProperties}
+                    >
+                        <div className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#041211]/90 p-4 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#5eead4]/70 hover:shadow-[0_0_40px_rgba(94,234,212,.25)]">
+                            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#14B8A6]/15 text-[#5eead4] transition group-hover:bg-[#14B8A6] group-hover:text-black">
+                                <Icon aria-hidden="true" className="h-6 w-6" />
+                            </span>
+                            <div>
+                                <p className="text-xs text-white/40">0{i + 1}</p>
+                                <h3 className="text-sm font-semibold leading-snug">{title}</h3>
+                            </div>
+                        </div>
+                    </li>
+                );
+            })}
+        </ul>
+    </div>
+</section>
 
             {/* HEXAGON FEATURES */}
             <section
